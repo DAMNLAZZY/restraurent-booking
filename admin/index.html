@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Nipha Winery</title>
+  <meta name="description" content="Nipha Winery admin dashboard for managing reservations and bookings.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='28' font-size='28'%3E🔑%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span class="logo-icon">🍷</span>
+        <div>
+          <h1>Nipha <span>Winery</span></h1>
+          <p>Admin Panel</p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard" id="navDashboard">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-view="reservations" id="navReservations">
+        <span class="nav-icon">📋</span>
+        <span>All Reservations</span>
+      </a>
+      <a href="#" class="nav-item" data-view="today" id="navToday">
+        <span class="nav-icon">📅</span>
+        <span>Today's Bookings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/" class="nav-item" id="navCustomerSite">
+        <span class="nav-icon">🌐</span>
+        <span>View Customer Site</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main" id="mainContent">
+    
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+        <h2 class="page-title" id="pageTitle">Dashboard</h2>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbarDate"></div>
+        <button class="refresh-btn" id="refreshBtn" title="Refresh data">🔄 Refresh</button>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <div class="view active" id="dashboardView">
+      
+      <!-- Stats Cards -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card" id="statTotal">
+          <div class="stat-card-icon" style="background: rgba(200, 164, 86, 0.12); color: #c8a456;">📋</div>
+          <div class="stat-card-info">
+            <span class="stat-card-number" id="totalCount">—</span>
+            <span class="stat-card-label">Total Reservations</span>
+          </div>
+        </div>
+        <div class="stat-card" id="statToday">
+          <div class="stat-card-icon" style="background: rgba(76, 175, 80, 0.12); color: #4caf50;">📅</div>
+          <div class="stat-card-info">
+            <span class="stat-card-number" id="todayCount">—</span>
+            <span class="stat-card-label">Today's Bookings</span>
+          </div>
+        </div>
+        <div class="stat-card" id="statUpcoming">
+          <div class="stat-card-icon" style="background: rgba(33, 150, 243, 0.12); color: #2196f3;">🔮</div>
+          <div class="stat-card-info">
+            <span class="stat-card-number" id="upcomingCount">—</span>
+            <span class="stat-card-label">Upcoming</span>
+          </div>
+        </div>
+        <div class="stat-card" id="statPending">
+          <div class="stat-card-icon" style="background: rgba(255, 152, 0, 0.12); color: #ff9800;">⏳</div>
+          <div class="stat-card-info">
+            <span class="stat-card-number" id="pendingCount">—</span>
+            <span class="stat-card-label">Pending Review</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Reservations -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Recent Reservations</h3>
+          <button class="view-all-btn" id="viewAllBtn">View All →</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="recentTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Guest Name</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Guests</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recentTableBody">
+              <tr><td colspan="7" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESERVATIONS VIEW ===== -->
+    <div class="view" id="reservationsView">
+      
+      <!-- Filters bar -->
+      <div class="filters-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by name, email, or phone...">
+        </div>
+        <div class="filter-group">
+          <select id="statusFilter" class="filter-select">
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="completed">Completed</option>
+          </select>
+          <input type="date" id="dateFilter" class="filter-date" title="Filter by date">
+          <button class="clear-filters-btn" id="clearFilters">Clear Filters</button>
+        </div>
+      </div>
+
+      <!-- Full table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>All Reservations</h3>
+          <span class="results-count" id="resultsCount"></span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="fullTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Guest Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Guests</th>
+                <th>Allergies</th>
+                <th>Requests</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="fullTableBody">
+              <tr><td colspan="11" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TODAY VIEW ===== -->
+    <div class="view" id="todayView">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Today's Bookings</h3>
+          <span class="results-count" id="todayResultsCount"></span>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="todayTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Guest Name</th>
+                <th>Phone</th>
+                <th>Time</th>
+                <th>Guests</th>
+                <th>Allergies</th>
+                <th>Requests</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="todayTableBody">
+              <tr><td colspan="9" class="empty-state">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Reservation detail modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Reservation Details</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Filled dynamically -->
+      </div>
+      <div class="modal-actions" id="modalActions">
+        <!-- Filled dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

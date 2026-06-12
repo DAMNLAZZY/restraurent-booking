@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nipha Winery — Premium Wine Tasting & Dining Experience</title>
+  <meta name="description" content="Experience the finest wines at Nipha Winery. Book your table for exclusive wine tasting sessions, vineyard dining, and unforgettable moments amidst breathtaking vineyards.">
+  <meta name="keywords" content="Nipha Winery, wine tasting, vineyard dining, book table, winery experience">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='28' font-size='28'%3E🍷%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#hero" class="navbar-logo">Nipha <span>Winery</span></a>
+      <div class="navbar-links" id="navLinks">
+        <a href="#about">About</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#booking">Booking</a>
+        <a href="#contact">Contact</a>
+        <a href="#booking" class="nav-book-btn">Reserve Table</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <img src="images/hero.png" alt="Nipha Winery vineyard at golden hour">
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Est. 2018 — Craft Winery</div>
+      <h1>Savour the Art of <em>Fine Wine</em></h1>
+      <p class="hero-subtitle">
+        Nestled in lush vineyards, Nipha Winery invites you to an exquisite journey through 
+        handcrafted wines, farm-to-table dining, and moments that linger long after the last sip.
+      </p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn-primary" id="heroBookBtn">
+          <span>🗓</span> Book Your Table
+        </a>
+        <a href="#about" class="btn-secondary">
+          <span>🍇</span> Explore Our Story
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-image reveal">
+          <img src="images/interior.png" alt="Nipha Winery tasting room interior">
+        </div>
+        <div class="about-text reveal">
+          <span class="section-label">Our Story</span>
+          <h2 class="section-title">A Passion for Perfection</h2>
+          <div class="gold-divider"></div>
+          <p class="section-desc">
+            At Nipha Winery, every bottle tells a story of dedication, terroir, and artistry. 
+            Founded with a vision to craft wines that celebrate the harmony of nature and tradition, 
+            we welcome guests to experience the vineyard life — from the cellar to the table.
+          </p>
+          <br>
+          <p class="section-desc">
+            Our estate features scenic vineyard tours, guided tastings led by expert sommeliers, 
+            and a rustic-elegant dining space perfect for intimate gatherings and celebrations.
+          </p>
+          <div class="about-stats">
+            <div class="stat-item">
+              <span class="stat-number">15+</span>
+              <span class="stat-label">Wine Varieties</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">8</span>
+              <span class="stat-label">Years Legacy</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">5K+</span>
+              <span class="stat-label">Happy Guests</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GALLERY ===== -->
+  <section class="gallery" id="gallery">
+    <div class="container">
+      <div class="gallery-header reveal">
+        <span class="section-label">Gallery</span>
+        <h2 class="section-title">A Glimpse of Our World</h2>
+        <div class="gold-divider"></div>
+        <p class="section-desc">Explore the beauty of Nipha Winery through our curated collection of vineyard moments.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item reveal">
+          <img src="images/hero.png" alt="Vineyard panoramic view">
+          <div class="gallery-item-overlay">
+            <span class="gallery-item-title">The Vineyard Estate</span>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <img src="images/wine_pour.png" alt="Wine tasting experience">
+          <div class="gallery-item-overlay">
+            <span class="gallery-item-title">Wine Tasting</span>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <img src="images/dining.png" alt="Outdoor vineyard dining">
+          <div class="gallery-item-overlay">
+            <span class="gallery-item-title">Vineyard Dining</span>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <img src="images/interior.png" alt="Wine cellar barrels">
+          <div class="gallery-item-overlay">
+            <span class="gallery-item-title">The Cellar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BOOKING ===== -->
+  <section class="booking" id="booking">
+    <div class="container">
+      <div class="booking-header reveal">
+        <span class="section-label">Reservations</span>
+        <h2 class="section-title">Reserve Your Table</h2>
+        <div class="gold-divider"></div>
+        <p class="section-desc">Select your preferred date and time, and let us prepare an unforgettable experience for you.</p>
+      </div>
+      
+      <div class="booking-wrapper reveal" id="bookingWrapper">
+        <!-- Steps indicator -->
+        <div class="booking-steps">
+          <div class="booking-step active" data-step="1">
+            <span class="step-num">1</span> Date & Time
+          </div>
+          <div class="booking-step" data-step="2">
+            <span class="step-num">2</span> Guest Details
+          </div>
+          <div class="booking-step" data-step="3">
+            <span class="step-num">3</span> Confirm
+          </div>
+        </div>
+
+        <!-- Booking form body -->
+        <div class="booking-body">
+          <!-- STEP 1: Date & Time -->
+          <div class="booking-panel active" id="step1">
+            <div class="date-picker-wrapper">
+              <label for="bookingDate">Select Date <span class="required">*</span></label>
+              <input type="date" id="bookingDate" class="date-input" required>
+            </div>
+            
+            <div>
+              <p class="time-slots-label">Select a Time Slot <span class="required" style="color: var(--color-accent-wine-light);">*</span></p>
+              <div class="time-slots-grid" id="timeSlotsGrid">
+                <button class="time-slot" data-time="11:00 AM">11:00 AM</button>
+                <button class="time-slot" data-time="11:30 AM">11:30 AM</button>
+                <button class="time-slot" data-time="12:00 PM">12:00 PM</button>
+                <button class="time-slot" data-time="12:30 PM">12:30 PM</button>
+                <button class="time-slot" data-time="1:00 PM">1:00 PM</button>
+                <button class="time-slot" data-time="1:30 PM">1:30 PM</button>
+                <button class="time-slot" data-time="2:00 PM">2:00 PM</button>
+                <button class="time-slot" data-time="5:00 PM">5:00 PM</button>
+                <button class="time-slot" data-time="5:30 PM">5:30 PM</button>
+                <button class="time-slot" data-time="6:00 PM">6:00 PM</button>
+                <button class="time-slot" data-time="6:30 PM">6:30 PM</button>
+                <button class="time-slot" data-time="7:00 PM">7:00 PM</button>
+                <button class="time-slot" data-time="7:30 PM">7:30 PM</button>
+                <button class="time-slot" data-time="8:00 PM">8:00 PM</button>
+                <button class="time-slot" data-time="8:30 PM">8:30 PM</button>
+                <button class="time-slot" data-time="9:00 PM">9:00 PM</button>
+              </div>
+            </div>
+
+            <div class="booking-actions">
+              <div></div>
+              <button class="btn-next" id="step1Next" disabled>Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Guest Details -->
+          <div class="booking-panel" id="step2">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guestName">Full Name <span class="required">*</span></label>
+                <input type="text" id="guestName" class="form-input" placeholder="Enter your full name" required>
+                <p class="error-message" id="nameError">Please enter your name</p>
+              </div>
+              <div class="form-group">
+                <label for="guestEmail">Email Address <span class="required">*</span></label>
+                <input type="email" id="guestEmail" class="form-input" placeholder="your@email.com" required>
+                <p class="error-message" id="emailError">Please enter a valid email</p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guestPhone">Phone Number <span class="required">*</span></label>
+                <input type="tel" id="guestPhone" class="form-input" placeholder="+91 98765 43210" required>
+                <p class="error-message" id="phoneError">Please enter your phone number</p>
+              </div>
+              <div class="form-group">
+                <label for="guestCount">Number of Guests <span class="required">*</span></label>
+                <select id="guestCount" class="form-select" required>
+                  <option value="" disabled selected>Select guests</option>
+                  <option value="1">1 Guest</option>
+                  <option value="2">2 Guests</option>
+                  <option value="3">3 Guests</option>
+                  <option value="4">4 Guests</option>
+                  <option value="5">5 Guests</option>
+                  <option value="6">6 Guests</option>
+                  <option value="7">7 Guests</option>
+                  <option value="8">8 Guests</option>
+                  <option value="9">9 Guests</option>
+                  <option value="10">10 Guests</option>
+                  <option value="10+">10+ (Contact us)</option>
+                </select>
+                <p class="error-message" id="countError">Please select number of guests</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Allergies & Dietary Preferences</label>
+              <div class="allergy-options">
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Gluten-Free">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🌾 Gluten-Free</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Nut Allergy">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🥜 Nut Allergy</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Dairy-Free">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🥛 Dairy-Free</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Vegan">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🌱 Vegan</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Vegetarian">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🥗 Vegetarian</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Shellfish Allergy">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🦐 Shellfish</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Egg Allergy">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🥚 Egg Allergy</span>
+                </label>
+                <label class="allergy-option">
+                  <input type="checkbox" name="allergy" value="Soy Allergy">
+                  <span class="allergy-check"></span>
+                  <span class="allergy-text">🫘 Soy Allergy</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="specialRequests">Special Requests (Optional)</label>
+              <textarea id="specialRequests" class="form-textarea" placeholder="Birthday celebration, window seating, high chair needed, etc."></textarea>
+            </div>
+
+            <div class="booking-actions">
+              <button class="btn-back" id="step2Back">← Back</button>
+              <button class="btn-next" id="step2Next">Continue →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Confirmation -->
+          <div class="booking-panel" id="step3">
+            <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--color-cream); margin-bottom: 24px;">
+              Review Your Reservation
+            </h3>
+            <div class="confirmation-summary" id="confirmationSummary">
+              <!-- Filled dynamically -->
+            </div>
+            <div class="booking-actions">
+              <button class="btn-back" id="step3Back">← Back</button>
+              <button class="btn-next" id="confirmBooking">✓ Confirm Reservation</button>
+            </div>
+          </div>
+
+          <!-- Success Message -->
+          <div class="booking-success" id="bookingSuccess">
+            <div class="success-icon">🎉</div>
+            <h3 class="success-title">Reservation Confirmed!</h3>
+            <p class="success-message">
+              Thank you for choosing Nipha Winery. A confirmation has been sent to your email. 
+              We look forward to welcoming you for an unforgettable experience.
+            </p>
+            <br>
+            <button class="btn-primary" id="newBooking" style="margin-top: 16px;">
+              Make Another Reservation
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="contact-header reveal">
+        <span class="section-label">Get in Touch</span>
+        <h2 class="section-title">Visit Us</h2>
+        <div class="gold-divider"></div>
+        <p class="section-desc">We'd love to hear from you. Reach out for reservations, private events, or any inquiries.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card reveal">
+          <div class="contact-card-icon">📍</div>
+          <h3>Address</h3>
+          <p>
+            Nipha Winery Estate,<br>
+            Vineyard Road, Nashik,<br>
+            Maharashtra 422003, India
+          </p>
+        </div>
+
+        <div class="contact-card reveal">
+          <div class="contact-card-icon">📞</div>
+          <h3>Phone & Email</h3>
+          <p>
+            <a href="tel:+919876543210">+91 98765 43210</a><br>
+            <a href="mailto:hello@niphawinery.com">hello@niphawinery.com</a><br>
+            <a href="mailto:bookings@niphawinery.com">bookings@niphawinery.com</a>
+          </p>
+        </div>
+
+        <div class="contact-card reveal">
+          <div class="contact-card-icon">🕐</div>
+          <h3>Opening Hours</h3>
+          <p>
+            Mon – Fri: 11:00 AM – 9:30 PM<br>
+            Saturday: 10:00 AM – 10:00 PM<br>
+            Sunday: 10:00 AM – 8:00 PM
+          </p>
+        </div>
+      </div>
+
+      <div class="map-container reveal">
+        <iframe 
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d240440.67831405678!2d73.6453!3d19.9975!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bddeb0a4f68b3b5%3A0x3ef5b312fb7c3e7c!2sNashik%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+          allowfullscreen="" 
+          loading="lazy" 
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Nipha Winery location on Google Maps">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-logo">Nipha <span>Winery</span></div>
+        <div class="footer-links">
+          <a href="#about">About</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#booking">Reservations</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram">📷</a>
+          <a href="#" aria-label="Facebook">📘</a>
+          <a href="#" aria-label="Twitter">🐦</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Nipha Winery. All rights reserved. | Drink Responsibly 🍷</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
