@@ -114,6 +114,32 @@ document.addEventListener('DOMContentLoaded', () => {
       const res = await fetch(`/api/reservations/slots/${date}`);
       if (res.ok) {
         const data = await res.json();
+        
+        if (data.blockedDay) {
+          // If the day is blocked, mark all slots unavailable and show a message
+          timeSlots.forEach(slot => {
+            slot.classList.add('unavailable');
+          });
+          // Find or create error message div
+          let errDiv = document.getElementById('blocked-msg');
+          if (!errDiv) {
+            errDiv = document.createElement('div');
+            errDiv.id = 'blocked-msg';
+            errDiv.style.gridColumn = '1/-1';
+            errDiv.style.color = 'var(--color-burgundy)';
+            errDiv.style.fontWeight = 'bold';
+            errDiv.style.textAlign = 'center';
+            errDiv.style.padding = '10px';
+            timeSlotsGrid.prepend(errDiv);
+          }
+          errDiv.textContent = `Sorry, we are closed on this date: ${data.reason || 'Private Event'}`;
+          return;
+        }
+
+        // Clear error message if it exists
+        const errDiv = document.getElementById('blocked-msg');
+        if (errDiv) errDiv.remove();
+
         const bookedSlots = data.bookedSlots || [];
         timeSlots.forEach(slot => {
           if (bookedSlots.includes(slot.dataset.time)) {
@@ -122,8 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
     } catch (err) {
-      // If API unavailable, all slots remain available
-      console.warn('Could not fetch slot availability:', err);
+      console.error('Failed to load availability:', err);
     }
   };
 

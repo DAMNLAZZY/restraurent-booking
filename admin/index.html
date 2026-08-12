@@ -35,10 +35,22 @@
         <span class="nav-icon">📅</span>
         <span>Today's Bookings</span>
       </a>
+      <a href="#" class="nav-item" data-view="order" id="navOrder">
+        <span class="nav-icon">🍽️</span>
+        <span>Manage Order</span>
+      </a>
+      <a href="#" class="nav-item" data-view="newRes" id="navNewRes">
+        <span class="nav-icon">➕</span>
+        <span>New Reservation</span>
+      </a>
+      <a href="#" class="nav-item" data-view="settings" id="navSettings">
+        <span class="nav-icon">⚙️</span>
+        <span>Settings & Schedule</span>
+      </a>
     </nav>
 
     <div class="sidebar-footer">
-      <a href="/" class="nav-item" id="navCustomerSite">
+      <a href="/" class="nav-item" id="navCustomerSite" target="_blank">
         <span class="nav-icon">🌐</span>
         <span>View Customer Site</span>
       </a>
@@ -63,6 +75,16 @@
     <!-- ===== DASHBOARD VIEW ===== -->
     <div class="view active" id="dashboardView">
       
+      <!-- Daily Timeline -->
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-header">
+          <h3>Today's Timeline</h3>
+        </div>
+        <div id="dailyTimeline" style="display: flex; gap: 5px; overflow-x: auto; padding: 15px 0; align-items: flex-end; min-height: 100px;">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
       <!-- Stats Cards -->
       <div class="stats-grid" id="statsGrid">
         <div class="stat-card" id="statTotal">
@@ -205,6 +227,170 @@
       </div>
     </div>
 
+    <!-- Settings Section -->
+    <div class="view" id="settingsSection">
+      <div class="panel-header" style="margin-bottom: 20px;">
+        <h3>Settings & Schedule</h3>
+      </div>
+      
+      <div class="card" style="max-width: 500px;">
+        <div class="card-header">
+          <h3 class="card-title">Block Dates (Holidays / Private Events)</h3>
+        </div>
+        <div class="card-body">
+          <form id="blockDateForm" style="display: flex; gap: 10px; margin-bottom: 20px; align-items: flex-end;">
+            <div class="form-group" style="flex: 1; margin: 0;">
+              <label>Date to Block</label>
+              <input type="date" id="blockDateInput" class="form-input" required>
+            </div>
+            <div class="form-group" style="flex: 2; margin: 0;">
+              <label>Reason</label>
+              <input type="text" id="blockReasonInput" class="form-input" placeholder="e.g. Christmas, Private Party" required>
+            </div>
+            <button type="submit" class="action-btn confirm" style="height: 40px;">Block</button>
+          </form>
+          
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Blocked Date</th>
+                <th>Reason</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="blockedDatesList">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MANAGE ORDER VIEW ===== -->
+    <div class="view" id="orderView">
+      <div class="panel-header" style="margin-bottom: 20px;">
+        <h3>Manage Order</h3>
+        <select id="activeReservationSelect" class="form-select" style="max-width: 300px;">
+          <option value="">Select a reservation...</option>
+        </select>
+      </div>
+
+      <div class="panel" id="orderContentArea" style="display: none;">
+        <div style="display: flex; gap: 30px;">
+          <div style="flex: 2;">
+            <div class="menu-grid" id="menuGrid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div style="flex: 1;">
+            <div class="order-summary" style="border: 1px solid #e0dbce; padding: 20px; border-radius: 8px; background: #fdfcfb;">
+              <h3 id="orderModalTitle" style="margin-top: 0;">Current Order</h3>
+              <ul id="orderItemList" style="list-style: none; padding: 0; margin-bottom: 20px;">
+                <!-- Populated by JS -->
+              </ul>
+              <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 20px;">
+                <span>Total:</span>
+                <span id="orderTotal">$0.00</span>
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="action-btn delete" id="clearOrderBtn">Clear All</button>
+                <button class="action-btn view" id="saveOrderBtn">Save Draft</button>
+                <button class="action-btn confirm" id="sendBillBtn">Send Digital Bill 📧</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="orderEmptyState" style="text-align: center; padding: 50px; color: #8a8279;">
+        Please select a reservation to manage its order.
+      </div>
+    </div>
+
+    <!-- ===== NEW RESERVATION VIEW ===== -->
+    <div class="view" id="newResView">
+      <div class="panel-header" style="margin-bottom: 20px;">
+        <h3>New Reservation (Manual Entry)</h3>
+      </div>
+      
+      <div class="panel" style="max-width: 800px;">
+        <form id="newResForm" style="display: grid; gap: 15px;">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group" style="margin:0;">
+              <label>Guest Name *</label>
+              <input type="text" id="nrName" class="form-input" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Phone *</label>
+              <input type="tel" id="nrPhone" class="form-input" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group" style="margin:0;">
+              <label>Email *</label>
+              <input type="email" id="nrEmail" class="form-input" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Guests *</label>
+              <select id="nrGuests" class="form-select" required>
+                <option value="1">1 Guest</option>
+                <option value="2" selected>2 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5">5 Guests</option>
+                <option value="6">6 Guests</option>
+                <option value="7">7 Guests</option>
+                <option value="8">8 Guests</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group" style="margin:0;">
+              <label>Date *</label>
+              <input type="date" id="nrDate" class="form-input" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Time Slot *</label>
+              <select id="nrTime" class="form-select" required>
+                <option value="12:00">12:00</option>
+                <option value="12:30">12:30</option>
+                <option value="13:00">13:00</option>
+                <option value="13:30">13:30</option>
+                <option value="14:00">14:00</option>
+                <option value="14:30">14:30</option>
+                <option value="17:00">17:00</option>
+                <option value="17:30">17:30</option>
+                <option value="18:00">18:00</option>
+                <option value="18:30">18:30</option>
+                <option value="19:00">19:00</option>
+                <option value="19:30">19:30</option>
+                <option value="20:00">20:00</option>
+                <option value="20:30">20:30</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label>Status</label>
+            <select id="nrStatus" class="form-select">
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin:0;">
+            <label>Special Requests</label>
+            <input type="text" id="nrRequests" class="form-input">
+          </div>
+
+          <button type="submit" class="action-btn confirm" style="width: 100%; height: 40px; margin-top: 10px;" id="nrSubmitBtn">Save Reservation</button>
+        </form>
+      </div>
+    </div>
   </main>
 
   <!-- Reservation detail modal -->
@@ -223,8 +409,20 @@
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast"></div>
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">Changes saved</div>
+
+  <!-- Notification Bubble for Upcoming Arrival -->
+  <div id="reminderBubble" style="display: none; position: fixed; bottom: 30px; right: 30px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); z-index: 1000; border-left: 4px solid #c8a456; max-width: 350px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+      <h3 style="margin: 0; color: #2c2925; display: flex; align-items: center; gap: 8px;">🛎️ Upcoming Arrival</h3>
+      <button id="closeReminderBubble" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #8a8279;">&times;</button>
+    </div>
+    <div id="reminderBubbleBody" style="color: #4a453f; font-size: 0.95rem; margin-bottom: 15px;">
+      <!-- Filled by JS -->
+    </div>
+    <button class="action-btn view" style="width: 100%;" id="reminderAcknowledge">Acknowledge</button>
+  </div>
 
   <script src="script.js"></script>
 </body>

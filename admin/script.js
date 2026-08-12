@@ -73,7 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewTitles = {
     dashboard: 'Dashboard',
     reservations: 'All Reservations',
-    today: "Today's Bookings"
+    today: "Today's Bookings",
+    order: 'Manage Order',
+    newRes: 'New Reservation',
+    settings: 'Settings & Schedule'
   };
 
   navItems.forEach(item => {
@@ -102,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Refresh data for the view
     if (viewName === 'today') loadTodayBookings();
     if (viewName === 'reservations') loadAllReservations();
+    if (viewName === 'order') loadOrderReservationsSelect();
+    if (viewName === 'settings') fetchBlockedDates();
   }
 
   // ===== DATA LOADING =====
@@ -196,21 +201,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const icons = { pending: '⏳', confirmed: '✅', cancelled: '❌', completed: '✔️' };
     return `<span class="status-badge ${status}">${icons[status] || ''} ${status}</span>`;
   }
-
-  function actionButtons(reservation) {
-    const { id, status } = reservation;
-    let btns = `<button class="action-btn view" onclick="viewDetail(${id})" title="View details">👁 View</button>`;
-
-    if (status === 'pending') {
-      btns += `<button class="action-btn confirm" onclick="updateStatus(${id}, 'confirmed')" title="Confirm">✓ Confirm</button>`;
-      btns += `<button class="action-btn cancel" onclick="updateStatus(${id}, 'cancelled')" title="Cancel">✗ Cancel</button>`;
-    } else if (status === 'confirmed') {
-      btns += `<button class="action-btn complete" onclick="updateStatus(${id}, 'completed')" title="Mark complete">✔ Complete</button>`;
-      btns += `<button class="action-btn cancel" onclick="updateStatus(${id}, 'cancelled')" title="Cancel">✗ Cancel</button>`;
-    }
-
-    btns += `<button class="action-btn delete" onclick="deleteReservation(${id})" title="Delete">🗑</button>`;
-    return `<div class="action-btns">${btns}</div>`;
+  function actionButtons(r) {
+    return `
+      <div class="actions">
+        <select onchange="updateStatus(${r.id}, this.value)" class="status-select ${r.status}">
+          <option value="pending" ${r.status === 'pending' ? 'selected' : ''}>Pending</option>
+          <option value="confirmed" ${r.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+          <option value="completed" ${r.status === 'completed' ? 'selected' : ''}>Completed</option>
+          <option value="cancelled" ${r.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+        </select>
+        <button class="action-btn view" onclick="openOrderModal(${r.id}, '${escapeHtml(r.guest_name)}', '${encodeURIComponent(JSON.stringify(r.order_items || []))}')">Order/Bill</button>
+        <button class="action-btn delete" onclick="deleteReservation(${r.id})">Delete</button>
+      </div>`;
   }
 
   function escapeHtml(text) {
@@ -428,6 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const activeView = document.querySelector('.view.active');
     if (activeView?.id === 'reservationsView') loadAllReservations();
     if (activeView?.id === 'todayView') loadTodayBookings();
+    if (activeView?.id === 'orderView') loadOrderReservationsSelect();
   }
 
   refreshBtn.addEventListener('click', () => {
@@ -439,8 +442,402 @@ document.addEventListener('DOMContentLoaded', () => {
   function showToast(message) {
     toast.textContent = message;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3500);
+    setTimeout(() => toast.classList.remove('show'), 3000);
   }
+
+  // ===== ORDER MANAGEMENT LOGIC =====
+  const menuGrid = document.getElementById('menuGrid');
+  const orderItemList = document.getElementById('orderItemList');
+  const orderTotalEl = document.getElementById('orderTotal');
+  const clearOrderBtn = document.getElementById('clearOrderBtn');
+  const saveOrderBtn = document.getElementById('saveOrderBtn');
+  const sendBillBtn = document.getElementById('sendBillBtn');
+
+  let currentOrderId = null;
+  let currentOrderItems = [];
+
+  const PRESET_MENU = [
+    { id: 'm1', name: "Red Wine Tasting", price: 25 },
+    { id: 'm2', name: "White Wine Tasting", price: 20 },
+    { id: 'm3', name: "Cheese Platter", price: 35 },
+    { id: 'm4', name: "Charcuterie Board", price: 45 },
+    { id: 'm5', name: "Bottle: Cabernet", price: 55 },
+    { id: 'm6', name: "Bottle: Pinot Noir", price: 65 }
+  ];
+
+  function initMenu() {
+    menuGrid.innerHTML = PRESET_MENU.map(item => `
+      <button class="menu-item-btn" data-id="${item.id}" data-name="${item.name}" data-price="${item.price}">
+        <div class="item-name">${item.name}</div>
+        <div class="item-price">$${item.price}</div>
+      </button>
+    `).join('');
+
+    menuGrid.querySelectorAll('.menu-item-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.getAttribute('data-name');
+        const price = parseFloat(btn.getAttribute('data-price'));
+        const existing = currentOrderItems.find(i => i.item === name);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          currentOrderItems.push({ item: name, price, qty: 1 });
+        }
+        renderOrderItems();
+      });
+    });
+  }
+
+  function renderOrderItems() {
+    let total = 0;
+    orderItemList.innerHTML = currentOrderItems.map((item, index) => {
+      const itemTotal = item.price * item.qty;
+      total += itemTotal;
+      return `
+        <li class="order-row">
+          <div style="flex: 1; color: var(--text);">
+            <strong>${item.item}</strong><br>
+            <small style="color: var(--gold);">$${item.price.toFixed(2)} each</small>
+          </div>
+          <div class="order-qty-controls">
+            <button class="qty-btn" onclick="updateOrderQty(${index}, -1)">-</button>
+            <span style="width: 20px; text-align: center;">${item.qty}</span>
+            <button class="qty-btn" onclick="updateOrderQty(${index}, 1)">+</button>
+          </div>
+          <div style="width: 80px; text-align: right; font-weight: bold; color: var(--text);">
+            $${itemTotal.toFixed(2)}
+          </div>
+        </li>
+      `;
+    }).join('');
+
+    if (currentOrderItems.length === 0) {
+      orderItemList.innerHTML = '<li style="text-align:center; color:#888; padding: 20px 0;">No items added yet</li>';
+    }
+
+    orderTotalEl.textContent = `$${total.toFixed(2)}`;
+  }
+
+  window.updateOrderQty = (index, delta) => {
+    currentOrderItems[index].qty += delta;
+    if (currentOrderItems[index].qty <= 0) {
+      currentOrderItems.splice(index, 1);
+    }
+    renderOrderItems();
+  };
+
+  const orderContentArea = document.getElementById('orderContentArea');
+  const orderEmptyState = document.getElementById('orderEmptyState');
+  const activeReservationSelect = document.getElementById('activeReservationSelect');
+
+  window.openOrderModal = (id, guestName, orderDataStr) => {
+    switchView('order'); // Use the new tab instead of a modal
+    activeReservationSelect.value = id;
+    
+    currentOrderId = id;
+    document.getElementById('orderModalTitle').textContent = `Order: ${guestName}`;
+    try {
+      currentOrderItems = orderDataStr ? JSON.parse(decodeURIComponent(orderDataStr)) : [];
+    } catch(e) {
+      currentOrderItems = [];
+    }
+    renderOrderItems();
+    orderContentArea.style.display = 'block';
+    orderEmptyState.style.display = 'none';
+  };
+
+  async function loadOrderReservationsSelect() {
+    const todayStr = new Date().toISOString().split('T')[0];
+    const data = await fetchJSON(API_BASE);
+    if (!data) return;
+
+    // Show only active reservations (pending or confirmed)
+    const activeRes = data.filter(r => r.status === 'confirmed' || r.status === 'pending');
+    
+    // Sort by today first, then other days
+    activeRes.sort((a, b) => {
+      const aToday = a.booking_date.startsWith(todayStr) ? -1 : 1;
+      const bToday = b.booking_date.startsWith(todayStr) ? -1 : 1;
+      return aToday - bToday;
+    });
+
+    const currentVal = activeReservationSelect.value;
+    
+    activeReservationSelect.innerHTML = '<option value="">Select a reservation...</option>' + 
+      activeRes.map(r => {
+        const isToday = r.booking_date.startsWith(todayStr) ? ' (Today)' : '';
+        return `<option value="${r.id}" data-guest="${escapeHtml(r.guest_name)}" data-order="${encodeURIComponent(JSON.stringify(r.order_items || []))}">#${r.id} - ${escapeHtml(r.guest_name)} - ${r.time_slot}${isToday}</option>`;
+      }).join('');
+
+    if (currentVal && activeRes.find(r => r.id == currentVal)) {
+      activeReservationSelect.value = currentVal;
+    }
+  }
+
+  activeReservationSelect.addEventListener('change', (e) => {
+    const selectedOption = e.target.options[e.target.selectedIndex];
+    if (!selectedOption.value) {
+      orderContentArea.style.display = 'none';
+      orderEmptyState.style.display = 'block';
+      return;
+    }
+
+    currentOrderId = selectedOption.value;
+    const guestName = selectedOption.getAttribute('data-guest');
+    const orderDataStr = selectedOption.getAttribute('data-order');
+
+    document.getElementById('orderModalTitle').textContent = `Order: ${guestName}`;
+    try {
+      currentOrderItems = orderDataStr ? JSON.parse(decodeURIComponent(orderDataStr)) : [];
+    } catch(err) {
+      currentOrderItems = [];
+    }
+    renderOrderItems();
+    orderContentArea.style.display = 'block';
+    orderEmptyState.style.display = 'none';
+  });
+
+  clearOrderBtn.addEventListener('click', () => {
+    if (confirm('Clear all items from this order?')) {
+      currentOrderItems = [];
+      renderOrderItems();
+    }
+  });
+
+  saveOrderBtn.addEventListener('click', async () => {
+    saveOrderBtn.textContent = 'Saving...';
+    try {
+      const res = await fetch(`/api/reservations/${currentOrderId}/order`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_items: currentOrderItems })
+      });
+      if (res.ok) {
+        showToast('Order saved successfully');
+        refreshAll(); // To update the list data
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to save order');
+      }
+    } catch(e) {
+      alert('Network error');
+    } finally {
+      saveOrderBtn.textContent = 'Save Draft';
+    }
+  });
+
+  sendBillBtn.addEventListener('click', async () => {
+    if (currentOrderItems.length === 0) {
+      return alert('Cannot send an empty bill!');
+    }
+    if (!confirm('This will email the receipt to the customer and complete the reservation. Proceed?')) {
+      return;
+    }
+
+    sendBillBtn.textContent = 'Sending...';
+    try {
+      // 1. Save it first
+      await fetch(`/api/reservations/${currentOrderId}/order`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ order_items: currentOrderItems })
+      });
+
+      // 2. Send bill
+      const res = await fetch(`/api/reservations/${currentOrderId}/send-bill`, { method: 'POST' });
+      if (res.ok) {
+        showToast('Digital Bill Sent 📧');
+        refreshAll();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to send bill');
+      }
+    } catch(e) {
+      alert('Network error');
+    } finally {
+      sendBillBtn.textContent = 'Send Digital Bill 📧';
+    }
+  });
+
+  initMenu();
+
+  // ===== NEW RESERVATION (MANUAL ENTRY) =====
+  const newResForm = document.getElementById('newResForm');
+
+  // Set default date to today when loading page
+  document.getElementById('nrDate').value = new Date().toISOString().split('T')[0];
+
+  newResForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('nrSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    const payload = {
+      guest_name: document.getElementById('nrName').value,
+      email: document.getElementById('nrEmail').value,
+      phone: document.getElementById('nrPhone').value,
+      guest_count: document.getElementById('nrGuests').value,
+      booking_date: document.getElementById('nrDate').value,
+      time_slot: document.getElementById('nrTime').value,
+      status: document.getElementById('nrStatus').value,
+      special_requests: document.getElementById('nrRequests').value
+    };
+
+    try {
+      const res = await fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        showToast('Reservation created!');
+        newResForm.reset();
+        document.getElementById('nrDate').value = new Date().toISOString().split('T')[0];
+        switchView('dashboard');
+        refreshAll();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to create reservation');
+      }
+    } catch(err) {
+      alert('Network error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save Reservation';
+    }
+  });
+
+  // ===== DAILY TIMELINE =====
+  function renderDailyTimeline() {
+    const timelineEl = document.getElementById('dailyTimeline');
+    if (!timelineEl) return;
+    
+    // Time slots definition
+    const slots = [
+      '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
+      '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30'
+    ];
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    
+    // Group today's active reservations by time slot
+    const todayRes = allReservations.filter(r => 
+      r.booking_date.startsWith(todayStr) && 
+      (r.status === 'confirmed' || r.status === 'pending')
+    );
+
+    const slotCounts = {};
+    slots.forEach(s => slotCounts[s] = 0);
+
+    todayRes.forEach(r => {
+      if (slotCounts[r.time_slot] !== undefined) {
+        const tablesNeeded = Math.ceil(parseInt(r.guest_count) / 4.0);
+        slotCounts[r.time_slot] += tablesNeeded;
+      }
+    });
+
+    timelineEl.innerHTML = slots.map(time => {
+      const count = slotCounts[time];
+      const maxTables = 10;
+      const percentage = Math.min((count / maxTables) * 100, 100);
+      let barColor = '#c8a456'; // gold
+      if (percentage >= 80) barColor = '#d9534f'; // red if near full
+      else if (percentage === 0) barColor = '#e0dbce'; // grey if empty
+
+      return `
+        <div style="display: flex; flex-direction: column; align-items: center; width: 60px; flex-shrink: 0;">
+          <div style="font-size: 0.8rem; margin-bottom: 5px; color: var(--text);">${count}/10</div>
+          <div style="width: 100%; height: 60px; background: rgba(200, 164, 86, 0.05); border: 1px solid var(--border); border-radius: 4px; display: flex; align-items: flex-end; overflow: hidden;">
+            <div style="width: 100%; height: ${percentage}%; background: ${barColor}; transition: height 0.5s ease;"></div>
+          </div>
+          <div style="font-size: 0.75rem; margin-top: 5px; font-weight: bold; color: var(--text);">${time}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Override updateDashboard to also render timeline
+  const originalUpdateDashboard = updateDashboard;
+  updateDashboard = function() {
+    originalUpdateDashboard();
+    renderDailyTimeline();
+  };
+
+  // ===== BLOCKED DATES LOGIC =====
+  const blockDateForm = document.getElementById('blockDateForm');
+  const blockedDatesList = document.getElementById('blockedDatesList');
+  let blockedDates = [];
+
+  async function fetchBlockedDates() {
+    try {
+      const res = await fetch('/api/blocked-dates');
+      blockedDates = await res.json();
+      renderBlockedDates();
+    } catch (e) {
+      console.error('Failed to load blocked dates', e);
+    }
+  }
+
+  function renderBlockedDates() {
+    if (blockedDates.length === 0) {
+      blockedDatesList.innerHTML = '<tr><td colspan="3" class="empty-state">No blocked dates</td></tr>';
+      return;
+    }
+    
+    blockedDatesList.innerHTML = blockedDates.map(bd => {
+      const formattedDate = new Date(bd.blocked_date).toLocaleDateString('en-IN');
+      return `
+        <tr>
+          <td style="font-weight: bold;">${formattedDate}</td>
+          <td>${escapeHtml(bd.reason)}</td>
+          <td>
+            <button class="action-btn delete" onclick="deleteBlockedDate('${bd.blocked_date.split('T')[0]}')">Unblock</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  blockDateForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const dateInput = document.getElementById('blockDateInput').value;
+    const reasonInput = document.getElementById('blockReasonInput').value;
+    
+    try {
+      const res = await fetch('/api/blocked-dates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blocked_date: dateInput, reason: reasonInput })
+      });
+      if (res.ok) {
+        showToast('Date blocked successfully');
+        document.getElementById('blockDateForm').reset();
+        fetchBlockedDates();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to block date');
+      }
+    } catch(err) {
+      alert('Network error');
+    }
+  });
+
+  window.deleteBlockedDate = async (dateStr) => {
+    if (!confirm('Unblock this date?')) return;
+    try {
+      const res = await fetch(`/api/blocked-dates/${dateStr}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Date unblocked');
+        fetchBlockedDates();
+      }
+    } catch(err) {
+      alert('Network error');
+    }
+  };
+
+  // Settings are handled gracefully by view switching now, removing redundant override
+
 
   // ===== INITIAL LOAD =====
   refreshAll();
@@ -448,11 +845,38 @@ document.addEventListener('DOMContentLoaded', () => {
   // ===== REAL-TIME UPDATES (SSE) =====
   const eventSource = new EventSource('/api/admin/stream');
   
+  // Reminder Bubble Elements
+  const reminderBubble = document.getElementById('reminderBubble');
+  const reminderBubbleBody = document.getElementById('reminderBubbleBody');
+  const closeReminderBubble = document.getElementById('closeReminderBubble');
+  const reminderAcknowledge = document.getElementById('reminderAcknowledge');
+
+  const closeReminder = () => reminderBubble.style.display = 'none';
+  if (closeReminderBubble) closeReminderBubble.addEventListener('click', closeReminder);
+  if (reminderAcknowledge) reminderAcknowledge.addEventListener('click', closeReminder);
+
   eventSource.onmessage = (event) => {
     const data = JSON.parse(event.data);
     if (data.type === 'update') {
       refreshAll();
       showToast('🔔 New Update Received!');
+    } else if (data.type === 'reminder') {
+      const r = data.reservation;
+      reminderBubbleBody.innerHTML = `
+        <div style="line-height: 1.5;">
+          Reservation for <strong style="color: #c8a456;">${escapeHtml(r.guest_name)}</strong> 
+          (<strong>${r.guest_count} guests</strong>) <br>
+          is arriving at <strong style="font-size: 1.1rem;">${r.time_slot}</strong>!
+        </div>
+      `;
+      reminderBubble.style.display = 'block';
+      
+      // Play a small notification sound
+      try {
+        const audio = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
+        audio.volume = 0.5;
+        audio.play().catch(e => console.log('Audio autoplay prevented'));
+      } catch (e) {}
     }
   };
 

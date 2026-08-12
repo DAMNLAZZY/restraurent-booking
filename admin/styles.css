@@ -257,6 +257,90 @@ img { max-width: 100%; display: block; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Reminder Modal Styles */
+.reminder-content {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 30px rgba(200, 164, 86, 0.2);
+}
+.reminder-content h2 {
+  color: var(--gold);
+}
+.reminder-text {
+  font-size: 1.1rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+.reminder-highlight {
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+/* ===== ORDER MENU STYLES ===== */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.menu-item-btn {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+}
+.menu-item-btn:hover {
+  border-color: var(--gold);
+  background-color: rgba(200, 164, 86, 0.05);
+}
+.menu-item-btn .item-name {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 0.9rem;
+  margin-bottom: 5px;
+}
+.menu-item-btn .item-price {
+  color: var(--gold);
+  font-weight: bold;
+}
+.order-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.order-row:last-child {
+  border-bottom: none;
+}
+.order-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.qty-btn {
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.qty-btn:hover {
+  background: var(--gold);
+  color: var(--bg-body);
+}
+
 /* ===== STATS CARDS ===== */
 .stats-grid {
   display: grid;

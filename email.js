@@ -192,4 +192,155 @@ function esc(text) {
   return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-module.exports = { sendStatusEmail, sendBookingReceivedEmail };
+async function sendDigitalBillEmail(reservation, orderItems) {
+  if (!resend) return;
+
+  try {
+    let toEmail = reservation.email;
+    const redirectEmail = process.env.TEST_EMAIL_REDIRECT;
+
+    if (redirectEmail) {
+      console.log(`[TEST MODE] Redirecting digital bill (intended for ${toEmail}) to ${redirectEmail}`);
+      toEmail = redirectEmail;
+    }
+
+    // Calculate total
+    const totalAmount = orderItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    
+    // Generate order rows HTML
+    const itemsHtml = orderItems.map(item => `
+      <tr>
+        <td style="padding: 10px; border-bottom: 1px solid #e0dbce; color: #4a453f;">${item.item} x${item.qty}</td>
+        <td style="padding: 10px; border-bottom: 1px solid #e0dbce; text-align: right; color: #4a453f;">$${(item.price * item.qty).toFixed(2)}</td>
+      </tr>
+    `).join('');
+
+    const htmlContent = `
+      <div style="font-family: 'Georgia', serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0dbce; border-radius: 8px; overflow: hidden; background-color: #fdfcfb;">
+        <div style="background-color: #2c2925; color: #c8a456; padding: 30px; text-align: center;">
+          <h1 style="margin: 0; font-size: 28px; letter-spacing: 2px;">Nipha Winery</h1>
+          <p style="margin: 10px 0 0 0; font-size: 14px; font-family: 'Arial', sans-serif; color: #a89e8f;">DIGITAL RECEIPT</p>
+        </div>
+        
+        <div style="padding: 40px 30px;">
+          <p style="font-size: 18px; color: #2c2925; font-family: 'Arial', sans-serif;">Dear <strong>${reservation.guest_name}</strong>,</p>
+          <p style="font-size: 16px; color: #4a453f; line-height: 1.6; font-family: 'Arial', sans-serif;">
+            Thank you for visiting Nipha Winery. We hope you enjoyed your time with us! Here is the digital receipt for your recent visit on ${new Date(reservation.booking_date).toLocaleDateString()}.
+          </p>
+          
+          <table style="width: 100%; border-collapse: collapse; margin-top: 30px; margin-bottom: 30px; font-family: 'Arial', sans-serif;">
+            <thead>
+              <tr>
+                <th style="padding: 10px; border-bottom: 2px solid #c8a456; text-align: left; color: #2c2925;">Item</th>
+                <th style="padding: 10px; border-bottom: 2px solid #c8a456; text-align: right; color: #2c2925;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHtml}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td style="padding: 15px 10px; text-align: right; font-weight: bold; color: #2c2925;">Total</td>
+                <td style="padding: 15px 10px; text-align: right; font-weight: bold; font-size: 18px; color: #c8a456;">$${totalAmount.toFixed(2)}</td>
+              </tr>
+            </tfoot>
+          </table>
+          
+          <p style="font-size: 16px; color: #4a453f; line-height: 1.6; font-family: 'Arial', sans-serif;">
+            We look forward to welcoming you back to the vineyard soon.
+          </p>
+        </div>
+        
+        <div style="background-color: #f7f5f0; padding: 20px; text-align: center; border-top: 1px solid #e0dbce; font-family: 'Arial', sans-serif;">
+          <p style="color: #8a8279; font-size: 13px; margin: 0;">Nipha Winery &bull; 123 Vine Way, Wine Country &bull; (555) 123-4567</p>
+        </div>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: 'Nipha Winery <reservations@resend.dev>', // Use custom domain in prod
+      to: toEmail,
+      subject: 'Your Receipt from Nipha Winery',
+      html: htmlContent
+    });
+
+    console.log(`📧 Digital Bill sent to ${toEmail}`);
+    return response;
+  } catch (error) {
+    console.error('Error sending digital bill:', error);
+    throw error;
+  }
+}
+
+async function send24HourReminderEmail(reservation) {
+  if (!resend) return;
+
+  try {
+    let toEmail = reservation.email;
+    const redirectEmail = process.env.TEST_EMAIL_REDIRECT;
+
+    if (redirectEmail) {
+      console.log(`[TEST MODE] Redirecting 24h reminder (intended for ${toEmail}) to ${redirectEmail}`);
+      toEmail = redirectEmail;
+    }
+
+    const cancelUrl = `${process.env.BASE_URL || 'http://localhost:3000'}/api/reservations/cancel?id=${reservation.id}&token=${reservation.cancel_token}`;
+
+    const htmlContent = `
+      <div style="font-family: 'Georgia', serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0dbce; border-radius: 8px; overflow: hidden; background-color: #fdfcfb;">
+        <div style="background-color: #2c2925; color: #c8a456; padding: 30px; text-align: center;">
+          <h1 style="margin: 0; font-size: 28px; letter-spacing: 2px;">Nipha Winery</h1>
+          <p style="margin: 10px 0 0 0; font-size: 14px; font-family: 'Arial', sans-serif; color: #a89e8f;">WE'RE EXCITED TO HOST YOU TOMORROW!</p>
+        </div>
+        
+        <div style="padding: 40px 30px;">
+          <p style="font-size: 18px; color: #2c2925; font-family: 'Arial', sans-serif;">Dear <strong>${reservation.guest_name}</strong>,</p>
+          <p style="font-size: 16px; color: #4a453f; line-height: 1.6; font-family: 'Arial', sans-serif;">
+            This is a friendly reminder that your reservation at Nipha Winery is coming up tomorrow.
+          </p>
+          
+          <div style="background-color: #f7f5f0; padding: 20px; border-left: 4px solid #c8a456; margin: 30px 0;">
+            <table style="width: 100%; border-collapse: collapse; font-family: 'Arial', sans-serif; color: #4a453f;">
+              <tr>
+                <td style="padding: 8px 0; width: 40%; font-weight: bold;">Date:</td>
+                <td style="padding: 8px 0;">${new Date(reservation.booking_date).toLocaleDateString()}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Time:</td>
+                <td style="padding: 8px 0;">${reservation.time_slot}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; font-weight: bold;">Guests:</td>
+                <td style="padding: 8px 0;">${reservation.guest_count}</td>
+              </tr>
+            </table>
+          </div>
+          
+          <p style="font-size: 14px; color: #4a453f; line-height: 1.6; font-family: 'Arial', sans-serif; margin-top: 30px;">
+            If your plans have changed and you can no longer make it, please help us by cancelling your reservation here so we can open the table to other guests:<br><br>
+            <a href="${cancelUrl}" style="display: inline-block; padding: 10px 20px; background-color: #f7f5f0; color: #d9534f; text-decoration: none; border: 1px solid #d9534f; border-radius: 4px;">Cancel Reservation</a>
+          </p>
+        </div>
+        
+        <div style="background-color: #f7f5f0; padding: 20px; text-align: center; border-top: 1px solid #e0dbce; font-family: 'Arial', sans-serif;">
+          <p style="color: #8a8279; font-size: 13px; margin: 0;">Nipha Winery &bull; 123 Vine Way, Wine Country &bull; (555) 123-4567</p>
+        </div>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: 'Nipha Winery <reservations@resend.dev>', // Use custom domain in prod
+      to: toEmail,
+      subject: 'Reminder: Your Reservation Tomorrow at Nipha Winery',
+      html: htmlContent
+    });
+
+    console.log(`📧 24h Reminder sent to ${toEmail}`);
+    return response;
+  } catch (error) {
+    console.error('Error sending reminder email:', error);
+    throw error;
+  }
+}
+
+module.exports = { sendStatusEmail, sendBookingReceivedEmail, sendDigitalBillEmail, send24HourReminderEmail };
